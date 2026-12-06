@@ -1,0 +1,445 @@
+{
+  "entities": {
+    "DirectoryProfile": {
+      "title": "DirectoryProfile",
+      "description": "Profil public interne d'un utilisateur Capfinances (sans PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "firstName": { "type": "string", "maxLength": 80 },
+        "lastName": { "type": "string", "maxLength": 80 },
+        "displayName": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "manager", "collaborator"] },
+        "status": { "type": "string", "enum": ["pending", "active", "disabled", "refused"] },
+        "teamIds": { "type": "array" },
+        "permissions": { "type": "object" },
+        "avatarColor": { "type": "string", "maxLength": 32 },
+        "lastActivityAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "firstName", "lastName", "displayName", "role", "status", "teamIds", "permissions", "avatarColor", "createdAt", "updatedAt"]
+    },
+    "ProfilePrivate": {
+      "title": "ProfilePrivate",
+      "description": "Données personnelles protégées (PII) d'un utilisateur.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 180 },
+        "username": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "username", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Marqueur d'administrateur désigné par Romain.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Équipe commerciale Capfinances.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "managerIds": { "type": "array" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "description", "managerIds", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ActivityCategory": {
+      "title": "ActivityCategory",
+      "description": "Catégorie d'activité commerciale personnalisable.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "color": { "type": "string", "maxLength": 32 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "color", "order", "isActive", "createdAt", "updatedAt"]
+    },
+    "ActivityFormField": {
+      "title": "ActivityFormField",
+      "description": "Champ de formulaire dynamique associé à une catégorie d'activité.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["short_text", "long_text", "number", "date", "select", "checkbox", "attachment"] },
+        "required": { "type": "boolean" },
+        "order": { "type": "number" },
+        "options": { "type": "array" },
+        "placeholder": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "categoryId", "label", "type", "required", "order", "options", "createdAt", "updatedAt"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Activité commerciale enregistrée (structurée ou libre).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 160 },
+        "teamIds": { "type": "array" },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "mode": { "type": "string", "enum": ["structured", "free"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "formData": { "type": "object" },
+        "priority": { "type": "string", "enum": ["low", "normal", "urgent"] },
+        "status": { "type": "string", "enum": ["recorded", "in_review", "validated"] },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "locked": { "type": "boolean" },
+        "lockedBy": { "type": "string", "maxLength": 128 },
+        "attachmentCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "authorName", "teamIds", "categoryId", "categoryName", "mode", "title", "description", "formData", "priority", "status", "date", "locked", "attachmentCount", "createdAt", "updatedAt"]
+    },
+    "ActivityComment": {
+      "title": "ActivityComment",
+      "description": "Commentaire ou réponse sur une activité commerciale.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "activityId": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 160 },
+        "content": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "activityId", "authorId", "authorName", "content", "createdAt"]
+    },
+    "ActivityAttachment": {
+      "title": "ActivityAttachment",
+      "description": "Pièce jointe privée (PDF ou image) liée à une activité.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "activityId": { "type": "string", "maxLength": 128 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 180 },
+        "mimeType": { "type": "string", "enum": ["application/pdf", "image/jpeg", "image/png", "image/webp"] },
+        "sizeBytes": { "type": "number" },
+        "dataUrl": { "type": "string", "maxLength": 850000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "activityId", "authorId", "fileName", "mimeType", "sizeBytes", "dataUrl", "createdAt"]
+    },
+    "Objective": {
+      "title": "Objective",
+      "description": "Objectif commercial individuel ou collectif.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "type": { "type": "string", "enum": ["individual", "team"] },
+        "targetUserId": { "type": "string", "maxLength": 128 },
+        "targetTeamId": { "type": "string", "maxLength": 128 },
+        "metric": { "type": "string", "enum": ["total_activities", "category_activities"] },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "targetValue": { "type": "number" },
+        "periodType": { "type": "string", "enum": ["week", "month", "custom"] },
+        "startDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "endDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "type", "metric", "targetValue", "periodType", "startDate", "endDate", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Tâche assignée à un collaborateur.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "assigneeId": { "type": "string", "maxLength": 128 },
+        "assigneeName": { "type": "string", "maxLength": 160 },
+        "teamId": { "type": "string", "maxLength": 128 },
+        "priority": { "type": "string", "enum": ["low", "normal", "urgent"] },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "done"] },
+        "dueDate": { "type": "string", "maxLength": 10 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 160 },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "overdueNotified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "assigneeId", "assigneeName", "teamId", "priority", "status", "dueDate", "createdBy", "createdByName", "overdueNotified", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Annonce administrative active.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 180 },
+        "content": { "type": "string", "maxLength": 3000 },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 160 },
+        "targetType": { "type": "string", "enum": ["all", "teams", "users"] },
+        "targetTeamIds": { "type": "array" },
+        "targetUserIds": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "content", "authorId", "authorName", "targetType", "targetTeamIds", "targetUserIds", "isActive", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Notification interne à l'application.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["announcement", "task", "task_overdue", "comment", "message", "reminder", "account"] },
+        "title": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "maxLength": 600 },
+        "linkTab": { "type": "string", "maxLength": 40 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientId", "type", "title", "message", "linkTab", "referenceId", "read", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Salon de messagerie d'équipe, personnalisé ou conversation privée.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["team", "group", "direct"] },
+        "teamId": { "type": "string", "maxLength": 128 },
+        "participantIds": { "type": "array" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "lastMessagePreview": { "type": "string", "maxLength": 200 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "type", "teamId", "participantIds", "createdBy", "lastMessagePreview", "lastMessageAt", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Message envoyé dans une conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 160 },
+        "content": { "type": "string", "maxLength": 2500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "senderId", "senderName", "content", "createdAt"]
+    },
+    "AppSetting": {
+      "title": "AppSetting",
+      "description": "Paramètres généraux, rappels et export Excel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "data": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "data", "updatedBy", "updatedAt"]
+    },
+    "ExportRecord": {
+      "title": "ExportRecord",
+      "description": "Historique des exports Excel générés.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 160 },
+        "format": { "type": "string", "enum": ["A", "B", "C"] },
+        "periodLabel": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 10 },
+        "endDate": { "type": "string", "maxLength": 10 },
+        "rowCount": { "type": "number" },
+        "deliveryMode": { "type": "string", "enum": ["download", "email"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "createdBy", "createdByName", "format", "periodLabel", "startDate", "endDate", "rowCount", "deliveryMode", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Journal d'audit administratif immuable.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 160 },
+        "actionType": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetLabel": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorName", "actionType", "targetType", "targetId", "targetLabel", "details", "createdAt"]
+    },
+    "HelpCategory": {
+      "title": "HelpCategory",
+      "description": "Catégorie du centre d'aide Capfinances.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "order", "createdAt"]
+    },
+    "HelpArticle": {
+      "title": "HelpArticle",
+      "description": "Tutoriel ou fiche explicative du centre d'aide.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "steps": { "type": "array" },
+        "tips": { "type": "string", "maxLength": 800 },
+        "warnings": { "type": "string", "maxLength": 800 },
+        "targetRoles": { "type": "array" },
+        "published": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "categoryId", "title", "summary", "steps", "tips", "warnings", "targetRoles", "published", "order", "createdAt", "updatedAt"]
+    },
+    "UserOnboarding": {
+      "title": "UserOnboarding",
+      "description": "Suivi du tutoriel de première connexion et de la formation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "tourCompleted": { "type": "boolean" },
+        "tourDismissed": { "type": "boolean" },
+        "lastStep": { "type": "number" },
+        "completedArticleIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "tourCompleted", "tourDismissed", "lastStep", "completedArticleIds", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/directory/{uid}": {
+      "schema": { "$ref": "#/entities/DirectoryProfile" },
+      "description": "Annuaire interne des comptes (sans PII)"
+    },
+    "/profilesPrivate/{uid}": {
+      "schema": { "$ref": "#/entities/ProfilePrivate" },
+      "description": "Informations personnelles protégées (email, identifiant, téléphone)"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Marqueurs des administrateurs désignés"
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Équipes commerciales"
+    },
+    "/activityCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ActivityCategory" },
+      "description": "Catégories d'activités personnalisables"
+    },
+    "/activityFormFields/{fieldId}": {
+      "schema": { "$ref": "#/entities/ActivityFormField" },
+      "description": "Champs de formulaire personnalisables par catégorie"
+    },
+    "/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Activités commerciales"
+    },
+    "/activities/{activityId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ActivityComment" },
+      "description": "Commentaires sur une activité"
+    },
+    "/activities/{activityId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/ActivityAttachment" },
+      "description": "Pièces jointes privées d'une activité"
+    },
+    "/objectives/{objectiveId}": {
+      "schema": { "$ref": "#/entities/Objective" },
+      "description": "Objectifs individuels et collectifs"
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Tâches assignées aux collaborateurs"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Annonces administratives actives"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Notifications internes par utilisateur"
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Salons d'équipe, personnalisés et conversations privées"
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages d'une conversation"
+    },
+    "/appSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSetting" },
+      "description": "Configuration générale, rappels et exports"
+    },
+    "/exports/{exportId}": {
+      "schema": { "$ref": "#/entities/ExportRecord" },
+      "description": "Historique des exports Excel"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Journal d'audit immuable"
+    },
+    "/helpCategories/{catId}": {
+      "schema": { "$ref": "#/entities/HelpCategory" },
+      "description": "Catégories du guide d'utilisation"
+    },
+    "/helpArticles/{articleId}": {
+      "schema": { "$ref": "#/entities/HelpArticle" },
+      "description": "Articles et tutoriels du centre d'aide"
+    },
+    "/userOnboarding/{uid}": {
+      "schema": { "$ref": "#/entities/UserOnboarding" },
+      "description": "Progression de formation et tutoriel de première connexion"
+    }
+  }
+}

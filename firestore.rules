@@ -1,0 +1,898 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Filet de sécurité global par défaut
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Primitives globales durcies
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrapSuperAdmin() {
+      return isVerified() && request.auth.token.email is string && request.auth.token.email.lower() == 'timeo.corbard@gmail.com';
+    }
+
+    function hasDirectory() {
+      return isSignedIn() && exists(/databases/$(database)/documents/directory/$(request.auth.uid));
+    }
+
+    function myDirectory() {
+      return get(/databases/$(database)/documents/directory/$(request.auth.uid)).data;
+    }
+
+    function isActiveUser() {
+      return isVerified() && (
+        isBootstrapSuperAdmin() ||
+        (hasDirectory() && myDirectory().status == 'active')
+      );
+    }
+
+    function isSuperAdmin() {
+      return isBootstrapSuperAdmin() || (
+        isVerified() &&
+        hasDirectory() &&
+        myDirectory().role == 'super_admin' &&
+        myDirectory().status == 'active'
+      );
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        hasDirectory() &&
+        myDirectory().status == 'active'
+      );
+    }
+
+    function hasPermission(permKey) {
+      return isAdmin() || (
+        isActiveUser() &&
+        myDirectory().permissions is map &&
+        myDirectory().permissions.get(permKey, false) == true
+      );
+    }
+
+    function isValidPermissionsMap(p) {
+      return p is map &&
+        p.keys().hasAll([
+          'canCreateTasks',
+          'canExportExcel',
+          'canManageCategories',
+          'canManageUsers',
+          'canPublishAnnouncements',
+          'canViewAllTeams',
+          'canViewAudit',
+          'canManageHelp'
+        ]) &&
+        p.keys().hasOnly([
+          'canCreateTasks',
+          'canExportExcel',
+          'canManageCategories',
+          'canManageUsers',
+          'canPublishAnnouncements',
+          'canViewAllTeams',
+          'canViewAudit',
+          'canManageHelp'
+        ]) &&
+        p.canCreateTasks is bool &&
+        p.canExportExcel is bool &&
+        p.canManageCategories is bool &&
+        p.canManageUsers is bool &&
+        p.canPublishAnnouncements is bool &&
+        p.canViewAllTeams is bool &&
+        p.canViewAudit is bool &&
+        p.canManageHelp is bool;
+    }
+
+    function isDefaultCollaboratorPermissions(p) {
+      return isValidPermissionsMap(p) &&
+        p.canCreateTasks == false &&
+        p.canExportExcel == false &&
+        p.canManageCategories == false &&
+        p.canManageUsers == false &&
+        p.canPublishAnnouncements == false &&
+        p.canViewAllTeams == false &&
+        p.canViewAudit == false &&
+        p.canManageHelp == false;
+    }
+
+    function isValidDirectoryProfile(data) {
+      return data.keys().hasAll(['uid', 'firstName', 'lastName', 'displayName', 'role', 'status', 'teamIds', 'permissions', 'avatarColor', 'lastActivityAt', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'firstName', 'lastName', 'displayName', 'role', 'status', 'teamIds', 'permissions', 'avatarColor', 'lastActivityAt', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 80 &&
+        data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 80 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 160 &&
+        data.role in ['super_admin', 'admin', 'manager', 'collaborator'] &&
+        data.status in ['pending', 'active', 'disabled', 'refused'] &&
+        data.teamIds is list && data.teamIds.size() <= 20 &&
+        (data.teamIds.size() == 0 || data.teamIds[0] is string) &&
+        isValidPermissionsMap(data.permissions) &&
+        data.avatarColor is string && data.avatarColor.size() <= 32 &&
+        data.lastActivityAt is string && data.lastActivityAt.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProfilePrivate(data) {
+      return data.keys().hasAll(['uid', 'email', 'username', 'phone', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'username', 'phone', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 80 &&
+        data.phone is string && data.phone.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTeam(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'managerIds', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'description', 'managerIds', 'createdBy', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.description is string && data.description.size() <= 500 &&
+        data.managerIds is list && data.managerIds.size() <= 20 &&
+        (data.managerIds.size() == 0 || data.managerIds[0] is string) &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'color', 'order', 'isActive', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'color', 'order', 'isActive', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.color is string && data.color.size() >= 1 && data.color.size() <= 32 &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFormField(data) {
+      return data.keys().hasAll(['id', 'categoryId', 'label', 'type', 'required', 'order', 'options', 'placeholder', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'categoryId', 'label', 'type', 'required', 'order', 'options', 'placeholder', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.categoryId) &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 120 &&
+        data.type in ['short_text', 'long_text', 'number', 'date', 'select', 'checkbox', 'attachment'] &&
+        data.required is bool &&
+        data.order is number && data.order >= 0 && data.order <= 500 &&
+        data.options is list && data.options.size() <= 30 &&
+        (data.options.size() == 0 || data.options[0] is string) &&
+        data.placeholder is string && data.placeholder.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data) {
+      return data.keys().hasAll(['id', 'authorId', 'authorName', 'teamIds', 'categoryId', 'categoryName', 'mode', 'title', 'description', 'formData', 'priority', 'status', 'date', 'locked', 'lockedBy', 'attachmentCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'authorId', 'authorName', 'teamIds', 'categoryId', 'categoryName', 'mode', 'title', 'description', 'formData', 'priority', 'status', 'date', 'locked', 'lockedBy', 'attachmentCount', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 160 &&
+        data.teamIds is list && data.teamIds.size() <= 20 &&
+        (data.teamIds.size() == 0 || data.teamIds[0] is string) &&
+        isValidId(data.categoryId) &&
+        data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 80 &&
+        data.mode in ['structured', 'free'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() <= 4000 &&
+        data.formData is map &&
+        data.priority in ['low', 'normal', 'urgent'] &&
+        data.status in ['recorded', 'in_review', 'validated'] &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.locked is bool &&
+        data.lockedBy is string && data.lockedBy.size() <= 128 &&
+        data.attachmentCount is number && data.attachmentCount >= 0 && data.attachmentCount <= 20 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasAll(['id', 'activityId', 'authorId', 'authorName', 'content', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'activityId', 'authorId', 'authorName', 'content', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.activityId) &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 160 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 2000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAttachment(data) {
+      return data.keys().hasAll(['id', 'activityId', 'authorId', 'fileName', 'mimeType', 'sizeBytes', 'dataUrl', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'activityId', 'authorId', 'fileName', 'mimeType', 'sizeBytes', 'dataUrl', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.activityId) &&
+        isValidId(data.authorId) &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180 &&
+        data.mimeType in ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] &&
+        data.sizeBytes is number && data.sizeBytes > 0 && data.sizeBytes <= 700000 &&
+        data.dataUrl is string && data.dataUrl.size() <= 850000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidObjective(data) {
+      return data.keys().hasAll(['id', 'title', 'type', 'targetUserId', 'targetTeamId', 'metric', 'categoryId', 'targetValue', 'periodType', 'startDate', 'endDate', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'title', 'type', 'targetUserId', 'targetTeamId', 'metric', 'categoryId', 'targetValue', 'periodType', 'startDate', 'endDate', 'createdBy', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.type in ['individual', 'team'] &&
+        data.targetUserId is string && data.targetUserId.size() <= 128 &&
+        data.targetTeamId is string && data.targetTeamId.size() <= 128 &&
+        data.metric in ['total_activities', 'category_activities'] &&
+        data.categoryId is string && data.categoryId.size() <= 128 &&
+        data.targetValue is number && data.targetValue >= 1 && data.targetValue <= 100000 &&
+        data.periodType in ['week', 'month', 'custom'] &&
+        data.startDate is string && data.startDate.size() == 10 &&
+        data.endDate is string && data.endDate.size() == 10 &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'assigneeId', 'assigneeName', 'teamId', 'priority', 'status', 'dueDate', 'createdBy', 'createdByName', 'completedAt', 'overdueNotified', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'title', 'description', 'assigneeId', 'assigneeName', 'teamId', 'priority', 'status', 'dueDate', 'createdBy', 'createdByName', 'completedAt', 'overdueNotified', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() <= 2000 &&
+        isValidId(data.assigneeId) &&
+        data.assigneeName is string && data.assigneeName.size() >= 1 && data.assigneeName.size() <= 160 &&
+        data.teamId is string && data.teamId.size() <= 128 &&
+        data.priority in ['low', 'normal', 'urgent'] &&
+        data.status in ['todo', 'in_progress', 'done'] &&
+        data.dueDate is string && data.dueDate.size() <= 10 &&
+        isValidId(data.createdBy) &&
+        data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 160 &&
+        data.completedAt is string && data.completedAt.size() <= 40 &&
+        data.overdueNotified is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['id', 'title', 'content', 'authorId', 'authorName', 'targetType', 'targetTeamIds', 'targetUserIds', 'isActive', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'title', 'content', 'authorId', 'authorName', 'targetType', 'targetTeamIds', 'targetUserIds', 'isActive', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 3000 &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 160 &&
+        data.targetType in ['all', 'teams', 'users'] &&
+        data.targetTeamIds is list && data.targetTeamIds.size() <= 30 &&
+        (data.targetTeamIds.size() == 0 || data.targetTeamIds[0] is string) &&
+        data.targetUserIds is list && data.targetUserIds.size() <= 50 &&
+        (data.targetUserIds.size() == 0 || data.targetUserIds[0] is string) &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'recipientId', 'type', 'title', 'message', 'linkTab', 'referenceId', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'recipientId', 'type', 'title', 'message', 'linkTab', 'referenceId', 'read', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.recipientId) &&
+        data.type in ['announcement', 'task', 'task_overdue', 'comment', 'message', 'reminder', 'account'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 600 &&
+        data.linkTab is string && data.linkTab.size() <= 40 &&
+        data.referenceId is string && data.referenceId.size() <= 128 &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['id', 'name', 'type', 'teamId', 'participantIds', 'createdBy', 'lastMessagePreview', 'lastMessageAt', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'name', 'type', 'teamId', 'participantIds', 'createdBy', 'lastMessagePreview', 'lastMessageAt', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.type in ['team', 'group', 'direct'] &&
+        data.teamId is string && data.teamId.size() <= 128 &&
+        data.participantIds is list && data.participantIds.size() >= 1 && data.participantIds.size() <= 50 &&
+        data.participantIds[0] is string &&
+        isValidId(data.createdBy) &&
+        data.lastMessagePreview is string && data.lastMessagePreview.size() <= 200 &&
+        data.lastMessageAt is timestamp &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['id', 'conversationId', 'senderId', 'senderName', 'content', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'conversationId', 'senderId', 'senderName', 'content', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.conversationId) &&
+        isValidId(data.senderId) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 160 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 2500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAppSetting(data) {
+      return data.keys().hasAll(['id', 'data', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'data', 'updatedBy', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.data is map &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidExportRecord(data) {
+      return data.keys().hasAll(['id', 'createdBy', 'createdByName', 'format', 'periodLabel', 'startDate', 'endDate', 'rowCount', 'deliveryMode', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'createdBy', 'createdByName', 'format', 'periodLabel', 'startDate', 'endDate', 'rowCount', 'deliveryMode', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.createdBy) &&
+        data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 160 &&
+        data.format in ['A', 'B', 'C'] &&
+        data.periodLabel is string && data.periodLabel.size() >= 1 && data.periodLabel.size() <= 120 &&
+        data.startDate is string && data.startDate.size() <= 10 &&
+        data.endDate is string && data.endDate.size() <= 10 &&
+        data.rowCount is number && data.rowCount >= 0 && data.rowCount <= 100000 &&
+        data.deliveryMode in ['download', 'email'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorId', 'actorName', 'actionType', 'targetType', 'targetId', 'targetLabel', 'details', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'actorId', 'actorName', 'actionType', 'targetType', 'targetId', 'targetLabel', 'details', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.actorId) &&
+        data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 160 &&
+        data.actionType is string && data.actionType.size() >= 1 && data.actionType.size() <= 80 &&
+        data.targetType is string && data.targetType.size() >= 1 && data.targetType.size() <= 60 &&
+        data.targetId is string && data.targetId.size() <= 128 &&
+        data.targetLabel is string && data.targetLabel.size() <= 200 &&
+        data.details is string && data.details.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidHelpCategory(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'order', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'title', 'description', 'order', 'createdAt']) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.description is string && data.description.size() <= 300 &&
+        data.order is number && data.order >= 0 && data.order <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidHelpArticle(data) {
+      return data.keys().hasAll(['id', 'categoryId', 'title', 'summary', 'steps', 'tips', 'warnings', 'targetRoles', 'published', 'order', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'categoryId', 'title', 'summary', 'steps', 'tips', 'warnings', 'targetRoles', 'published', 'order', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.categoryId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.summary is string && data.summary.size() <= 400 &&
+        data.steps is list && data.steps.size() <= 20 &&
+        (data.steps.size() == 0 || data.steps[0] is string) &&
+        data.tips is string && data.tips.size() <= 800 &&
+        data.warnings is string && data.warnings.size() <= 800 &&
+        data.targetRoles is list && data.targetRoles.size() >= 1 && data.targetRoles.size() <= 4 &&
+        data.targetRoles[0] is string &&
+        data.published is bool &&
+        data.order is number && data.order >= 0 && data.order <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserOnboarding(data) {
+      return data.keys().hasAll(['uid', 'tourCompleted', 'tourDismissed', 'lastStep', 'completedArticleIds', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'tourCompleted', 'tourDismissed', 'lastStep', 'completedArticleIds', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.tourCompleted is bool &&
+        data.tourDismissed is bool &&
+        data.lastStep is number && data.lastStep >= 0 && data.lastStep <= 20 &&
+        data.completedArticleIds is list && data.completedArticleIds.size() <= 200 &&
+        (data.completedArticleIds.size() == 0 || data.completedArticleIds[0] is string) &&
+        data.updatedAt is timestamp;
+    }
+
+    // 3. Test de connexion au démarrage
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // 4. Annuaire interne (sans PII)
+    match /directory/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isActiveUser() || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || hasPermission('canManageUsers') || (isActiveUser() && resource.data.status == 'active') || resource.data.uid == request.auth.uid);
+
+      allow create: if isVerified() && isValidId(uid) && isOwner(uid) && isValidDirectoryProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          (isBootstrapSuperAdmin() && incoming().role == 'super_admin' && incoming().status == 'active') ||
+          (incoming().role == 'collaborator' && incoming().status == 'pending' && incoming().teamIds.size() == 0 && isDefaultCollaboratorPermissions(incoming().permissions))
+        );
+
+      allow update: if isVerified() && isValidId(uid) && isValidDirectoryProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isOwner(uid) && isActiveUser() &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status &&
+            incoming().teamIds == existing().teamIds &&
+            incoming().permissions == existing().permissions &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['firstName', 'lastName', 'displayName', 'avatarColor', 'lastActivityAt', 'updatedAt'])) ||
+          (isSuperAdmin() &&
+            (existing().role != 'super_admin' || (incoming().role == 'super_admin' && incoming().status == 'active')) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['firstName', 'lastName', 'displayName', 'role', 'status', 'teamIds', 'permissions', 'avatarColor', 'updatedAt'])) ||
+          ((isAdmin() || hasPermission('canManageUsers')) &&
+            existing().role != 'super_admin' &&
+            incoming().role in ['manager', 'collaborator'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['firstName', 'lastName', 'displayName', 'role', 'status', 'teamIds', 'permissions', 'updatedAt']))
+        );
+
+      allow delete: if false;
+    }
+
+    // 5. Données PII isolées (Email, Identifiant, Téléphone)
+    match /profilesPrivate/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isAdmin() || hasPermission('canManageUsers'));
+      allow list: if isSignedIn() && (isAdmin() || hasPermission('canManageUsers') || resource.data.uid == request.auth.uid);
+
+      allow create: if isVerified() && isValidId(uid) && isOwner(uid) && isValidProfilePrivate(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() && isValidId(uid) && isValidProfilePrivate(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (isOwner(uid) || isAdmin() || hasPermission('canManageUsers')) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'username', 'phone', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // 6. Administrateurs désignés (gérés uniquement par Romain / super_admin)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSuperAdmin() && isValidId(uid) &&
+        incoming().keys().hasAll(['uid', 'grantedBy', 'createdAt']) &&
+        incoming().keys().hasOnly(['uid', 'grantedBy', 'createdAt']) &&
+        incoming().uid == uid &&
+        incoming().grantedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSuperAdmin() && isValidId(uid) && uid != request.auth.uid;
+    }
+
+    // 7. Équipes commerciales
+    match /teams/{teamId} {
+      allow get: if isActiveUser() && isValidId(teamId) && (isAdmin() || hasPermission('canViewAllTeams') || teamId in myDirectory().teamIds);
+      allow list: if isActiveUser() && (isAdmin() || hasPermission('canViewAllTeams') || resource.data.id in myDirectory().teamIds);
+
+      allow create: if isAdmin() && isValidId(teamId) && isValidTeam(incoming()) &&
+        incoming().id == teamId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() && isValidId(teamId) && isValidTeam(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'managerIds', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(teamId);
+    }
+
+    // 8. Catégories et champs personnalisables
+    match /activityCategories/{categoryId} {
+      allow get: if isActiveUser() && isValidId(categoryId);
+      allow list: if isActiveUser();
+      allow create: if (isAdmin() || hasPermission('canManageCategories')) && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().id == categoryId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if (isAdmin() || hasPermission('canManageCategories')) && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'color', 'order', 'isActive', 'updatedAt']);
+      allow delete: if (isAdmin() || hasPermission('canManageCategories')) && isValidId(categoryId);
+    }
+
+    match /activityFormFields/{fieldId} {
+      allow get: if isActiveUser() && isValidId(fieldId);
+      allow list: if isActiveUser();
+      allow create: if (isAdmin() || hasPermission('canManageCategories')) && isValidId(fieldId) && isValidFormField(incoming()) &&
+        incoming().id == fieldId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if (isAdmin() || hasPermission('canManageCategories')) && isValidId(fieldId) && isValidFormField(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'label', 'type', 'required', 'order', 'options', 'placeholder', 'updatedAt']);
+      allow delete: if (isAdmin() || hasPermission('canManageCategories')) && isValidId(fieldId);
+    }
+
+    // 9. Activités commerciales + commentaires + pièces jointes privées
+    match /activities/{activityId} {
+      allow get: if isActiveUser() && isValidId(activityId) && (
+        isAdmin() ||
+        hasPermission('canViewAllTeams') ||
+        existing().authorId == request.auth.uid ||
+        existing().teamIds.hasAny(myDirectory().teamIds)
+      );
+      allow list: if isActiveUser() && (
+        isAdmin() ||
+        hasPermission('canViewAllTeams') ||
+        resource.data.authorId == request.auth.uid ||
+        resource.data.teamIds.hasAny(myDirectory().teamIds)
+      );
+
+      allow create: if isActiveUser() && isValidId(activityId) && isValidActivity(incoming()) &&
+        incoming().id == activityId &&
+        incoming().authorId == request.auth.uid &&
+        incoming().locked == false &&
+        incoming().lockedBy == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isActiveUser() && isValidId(activityId) && isValidActivity(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().authorId == request.auth.uid &&
+            existing().locked == false &&
+            incoming().locked == false &&
+            incoming().lockedBy == existing().lockedBy &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['teamIds', 'categoryId', 'categoryName', 'mode', 'title', 'description', 'formData', 'priority', 'status', 'date', 'attachmentCount', 'updatedAt']))
+        );
+
+      allow delete: if isActiveUser() && isValidId(activityId) && (
+        isAdmin() ||
+        (existing().authorId == request.auth.uid && existing().locked == false)
+      );
+
+      match /comments/{commentId} {
+        allow get: if isActiveUser() && isValidId(activityId) && isValidId(commentId) && (
+          isAdmin() ||
+          hasPermission('canViewAllTeams') ||
+          get(/databases/$(database)/documents/activities/$(activityId)).data.authorId == request.auth.uid ||
+          get(/databases/$(database)/documents/activities/$(activityId)).data.teamIds.hasAny(myDirectory().teamIds)
+        );
+        allow list: if isActiveUser() && isValidId(activityId) && (
+          isAdmin() ||
+          hasPermission('canViewAllTeams') ||
+          get(/databases/$(database)/documents/activities/$(activityId)).data.authorId == request.auth.uid ||
+          get(/databases/$(database)/documents/activities/$(activityId)).data.teamIds.hasAny(myDirectory().teamIds)
+        );
+        allow create: if isActiveUser() && isValidId(activityId) && isValidId(commentId) && isValidComment(incoming()) &&
+          incoming().id == commentId &&
+          incoming().activityId == activityId &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/activities/$(activityId)) && (
+            isAdmin() ||
+            myDirectory().role == 'manager' ||
+            get(/databases/$(database)/documents/activities/$(activityId)).data.authorId == request.auth.uid
+          );
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(activityId) && isValidId(commentId);
+      }
+
+      match /attachments/{attachmentId} {
+        allow get: if isActiveUser() && isValidId(activityId) && isValidId(attachmentId) && (
+          isAdmin() ||
+          hasPermission('canViewAllTeams') ||
+          get(/databases/$(database)/documents/activities/$(activityId)).data.authorId == request.auth.uid ||
+          get(/databases/$(database)/documents/activities/$(activityId)).data.teamIds.hasAny(myDirectory().teamIds)
+        );
+        allow list: if isActiveUser() && isValidId(activityId) && (
+          isAdmin() ||
+          hasPermission('canViewAllTeams') ||
+          get(/databases/$(database)/documents/activities/$(activityId)).data.authorId == request.auth.uid ||
+          get(/databases/$(database)/documents/activities/$(activityId)).data.teamIds.hasAny(myDirectory().teamIds)
+        );
+        allow create: if isActiveUser() && isValidId(activityId) && isValidId(attachmentId) && isValidAttachment(incoming()) &&
+          incoming().id == attachmentId &&
+          incoming().activityId == activityId &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/activities/$(activityId)) && (
+            isAdmin() ||
+            (get(/databases/$(database)/documents/activities/$(activityId)).data.authorId == request.auth.uid &&
+             get(/databases/$(database)/documents/activities/$(activityId)).data.locked == false)
+          );
+        allow update: if false;
+        allow delete: if isActiveUser() && isValidId(activityId) && isValidId(attachmentId) && (
+          isAdmin() ||
+          (existing().authorId == request.auth.uid &&
+           get(/databases/$(database)/documents/activities/$(activityId)).data.locked == false)
+        );
+      }
+    }
+
+    // 10. Objectifs
+    match /objectives/{objectiveId} {
+      allow get: if isActiveUser() && isValidId(objectiveId) && (
+        isAdmin() ||
+        hasPermission('canViewAllTeams') ||
+        existing().targetUserId == request.auth.uid ||
+        (existing().type == 'team' && existing().targetTeamId in myDirectory().teamIds)
+      );
+      allow list: if isActiveUser() && (
+        isAdmin() ||
+        hasPermission('canViewAllTeams') ||
+        resource.data.targetUserId == request.auth.uid ||
+        (resource.data.type == 'team' && resource.data.targetTeamId in myDirectory().teamIds)
+      );
+      allow create: if isAdmin() && isValidId(objectiveId) && isValidObjective(incoming()) &&
+        incoming().id == objectiveId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(objectiveId) && isValidObjective(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'targetUserId', 'targetTeamId', 'metric', 'categoryId', 'targetValue', 'periodType', 'startDate', 'endDate', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(objectiveId);
+    }
+
+    // 11. Tâches
+    match /tasks/{taskId} {
+      allow get: if isActiveUser() && isValidId(taskId) && (
+        isAdmin() ||
+        hasPermission('canCreateTasks') ||
+        existing().assigneeId == request.auth.uid ||
+        existing().teamId in myDirectory().teamIds
+      );
+      allow list: if isActiveUser() && (
+        isAdmin() ||
+        hasPermission('canCreateTasks') ||
+        resource.data.assigneeId == request.auth.uid ||
+        resource.data.teamId in myDirectory().teamIds
+      );
+      allow create: if (isAdmin() || hasPermission('canCreateTasks')) && isValidId(taskId) && isValidTask(incoming()) &&
+        incoming().id == taskId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isActiveUser() && isValidId(taskId) && isValidTask(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          hasPermission('canCreateTasks') ||
+          (existing().assigneeId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedAt', 'overdueNotified', 'updatedAt']))
+        );
+      allow delete: if (isAdmin() || hasPermission('canCreateTasks')) && isValidId(taskId);
+    }
+
+    // 12. Annonces actives
+    match /announcements/{announcementId} {
+      allow get: if isActiveUser() && isValidId(announcementId) && (
+        isAdmin() ||
+        existing().targetType == 'all' ||
+        request.auth.uid in existing().targetUserIds ||
+        existing().targetTeamIds.hasAny(myDirectory().teamIds)
+      );
+      allow list: if isActiveUser() && (
+        isAdmin() ||
+        (resource.data.isActive == true && (
+          resource.data.targetType == 'all' ||
+          request.auth.uid in resource.data.targetUserIds ||
+          resource.data.targetTeamIds.hasAny(myDirectory().teamIds)
+        ))
+      );
+      allow create: if (isAdmin() || hasPermission('canPublishAnnouncements')) && isValidId(announcementId) && isValidAnnouncement(incoming()) &&
+        incoming().id == announcementId &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if (isAdmin() || hasPermission('canPublishAnnouncements')) && isValidId(announcementId) && isValidAnnouncement(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'targetType', 'targetTeamIds', 'targetUserIds', 'isActive', 'updatedAt']);
+      allow delete: if (isAdmin() || hasPermission('canPublishAnnouncements')) && isValidId(announcementId);
+    }
+
+    // 13. Notifications internes
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && resource.data.recipientId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.recipientId == request.auth.uid;
+      allow create: if isActiveUser() && isValidId(notificationId) && isValidNotification(incoming()) &&
+        incoming().id == notificationId &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() && isValidId(notificationId) && isValidNotification(incoming()) &&
+        existing().recipientId == request.auth.uid &&
+        incoming().recipientId == existing().recipientId &&
+        incoming().id == existing().id &&
+        incoming().type == existing().type &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isSignedIn() && isValidId(notificationId) && existing().recipientId == request.auth.uid;
+    }
+
+    // 14. Messagerie et salons
+    match /conversations/{conversationId} {
+      allow get: if isActiveUser() && isValidId(conversationId) && (
+        isAdmin() ||
+        request.auth.uid in existing().participantIds ||
+        (existing().type == 'team' && existing().teamId in myDirectory().teamIds)
+      );
+      allow list: if isActiveUser() && (
+        isAdmin() ||
+        request.auth.uid in resource.data.participantIds ||
+        (resource.data.type == 'team' && resource.data.teamId in myDirectory().teamIds)
+      );
+      allow create: if isActiveUser() && isValidId(conversationId) && isValidConversation(incoming()) &&
+        incoming().id == conversationId &&
+        incoming().createdBy == request.auth.uid &&
+        request.auth.uid in incoming().participantIds &&
+        incoming().createdAt == request.time &&
+        incoming().lastMessageAt == request.time;
+      allow update: if isActiveUser() && isValidId(conversationId) && isValidConversation(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt && (
+          ((isAdmin() || hasPermission('canManageUsers')) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'participantIds', 'lastMessagePreview', 'lastMessageAt'])) ||
+          ((request.auth.uid in existing().participantIds || (existing().type == 'team' && existing().teamId in myDirectory().teamIds)) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['lastMessagePreview', 'lastMessageAt']))
+        );
+      allow delete: if isAdmin() && isValidId(conversationId);
+
+      match /messages/{messageId} {
+        allow get: if isActiveUser() && isValidId(conversationId) && isValidId(messageId) && (
+          isAdmin() ||
+          request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds ||
+          (get(/databases/$(database)/documents/conversations/$(conversationId)).data.type == 'team' &&
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.teamId in myDirectory().teamIds)
+        );
+        allow list: if isActiveUser() && isValidId(conversationId) && (
+          isAdmin() ||
+          request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds ||
+          (get(/databases/$(database)/documents/conversations/$(conversationId)).data.type == 'team' &&
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.teamId in myDirectory().teamIds)
+        );
+        allow create: if isActiveUser() && isValidId(conversationId) && isValidId(messageId) && isValidMessage(incoming()) &&
+          incoming().id == messageId &&
+          incoming().conversationId == conversationId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/conversations/$(conversationId)) && (
+            isAdmin() ||
+            request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds ||
+            (get(/databases/$(database)/documents/conversations/$(conversationId)).data.type == 'team' &&
+              get(/databases/$(database)/documents/conversations/$(conversationId)).data.teamId in myDirectory().teamIds)
+          );
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(conversationId) && isValidId(messageId);
+      }
+    }
+
+    // 15. Paramètres de l'application
+    match /appSettings/{settingId} {
+      allow get: if isActiveUser() && isValidId(settingId);
+      allow list: if isActiveUser();
+      allow create: if isAdmin() && isValidId(settingId) && isValidAppSetting(incoming()) &&
+        incoming().id == settingId &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && isValidAppSetting(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['data', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 16. Exports Excel
+    match /exports/{exportId} {
+      allow get: if (isAdmin() || hasPermission('canExportExcel')) && isValidId(exportId);
+      allow list: if isAdmin() || hasPermission('canExportExcel');
+      allow create: if (isAdmin() || hasPermission('canExportExcel')) && isValidId(exportId) && isValidExportRecord(incoming()) &&
+        incoming().id == exportId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSuperAdmin() && isValidId(exportId);
+    }
+
+    // 17. Journal d'audit administratif (immuable)
+    match /auditLogs/{logId} {
+      allow get: if (isAdmin() || hasPermission('canViewAudit')) && isValidId(logId);
+      allow list: if isAdmin() || hasPermission('canViewAudit');
+      allow create: if isActiveUser() && isValidId(logId) && isValidAuditLog(incoming()) &&
+        incoming().id == logId &&
+        incoming().actorId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 18. Centre d'aide et tutoriels
+    match /helpCategories/{catId} {
+      allow get: if isActiveUser() && isValidId(catId);
+      allow list: if isActiveUser();
+      allow create: if (isAdmin() || hasPermission('canManageHelp')) && isValidId(catId) && isValidHelpCategory(incoming()) &&
+        incoming().id == catId &&
+        incoming().createdAt == request.time;
+      allow update: if (isAdmin() || hasPermission('canManageHelp')) && isValidId(catId) && isValidHelpCategory(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'order']);
+      allow delete: if (isAdmin() || hasPermission('canManageHelp')) && isValidId(catId);
+    }
+
+    match /helpArticles/{articleId} {
+      allow get: if isActiveUser() && isValidId(articleId) && (
+        isAdmin() ||
+        hasPermission('canManageHelp') ||
+        (existing().published == true && myDirectory().role in existing().targetRoles)
+      );
+      allow list: if isActiveUser() && (
+        isAdmin() ||
+        hasPermission('canManageHelp') ||
+        (resource.data.published == true && myDirectory().role in resource.data.targetRoles)
+      );
+      allow create: if (isAdmin() || hasPermission('canManageHelp')) && isValidId(articleId) && isValidHelpArticle(incoming()) &&
+        incoming().id == articleId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if (isAdmin() || hasPermission('canManageHelp')) && isValidId(articleId) && isValidHelpArticle(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'title', 'summary', 'steps', 'tips', 'warnings', 'targetRoles', 'published', 'order', 'updatedAt']);
+      allow delete: if (isAdmin() || hasPermission('canManageHelp')) && isValidId(articleId);
+    }
+
+    // 19. Suivi de formation et première connexion
+    match /userOnboarding/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && isOwner(uid);
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(uid) && isOwner(uid) && isValidUserOnboarding(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isValidId(uid) && isOwner(uid) && isValidUserOnboarding(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['tourCompleted', 'tourDismissed', 'lastStep', 'completedArticleIds', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

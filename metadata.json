@@ -1,0 +1,8 @@
+{
+  "name": "Capfinances — Gestion Commerciale",
+  "description": "Plateforme interne Capfinances pour le suivi des activités commerciales, équipes, objectifs, tâches, messagerie, exports Excel dédiés et centre d'aide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

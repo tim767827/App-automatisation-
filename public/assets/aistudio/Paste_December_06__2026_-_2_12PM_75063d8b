@@ -1,0 +1,1172 @@
+CAHIER DES CHARGES ET PROMPT MAÎTRE
+
+APPLICATION WEB INTERNE CAPFINANCES
+
+OBJECTIF GÉNÉRAL
+
+Créer une application web professionnelle, complète, moderne et sécurisée pour Capfinances.
+
+Cette application doit permettre à Romain, aux administrateurs, aux responsables d’équipe et aux collaborateurs de gérer et suivre toute l’activité commerciale de l’entreprise depuis une seule plateforme.
+
+L’application doit être simple à utiliser au quotidien, même pour une personne qui n’a aucune connaissance informatique.
+
+Elle doit centraliser :
+
+* La gestion des collaborateurs.
+* La gestion des équipes.
+* Les activités commerciales.
+* Les statistiques.
+* Les objectifs.
+* Les tâches.
+* Les annonces.
+* Les notifications.
+* La messagerie.
+* Le calendrier.
+* Les documents associés aux activités.
+* Les exports Excel.
+* Les paramètres de l’application.
+* Un guide d’utilisation complet avec tutoriels pour tous les utilisateurs.
+
+IMPORTANT : construire une véritable application fonctionnelle, et non une simple maquette. Tous les boutons, formulaires, tableaux, filtres, paramètres et actions doivent fonctionner réellement.
+
+⸻
+
+PARTIE 1 : IDENTITÉ ET DESIGN
+
+Créer une interface moderne, élégante, professionnelle et agréable à utiliser.
+
+L’application doit :
+
+* Être entièrement en français.
+* Être adaptée aux ordinateurs, tablettes et smartphones.
+* Posséder une navigation simple.
+* Avoir une présentation homogène.
+* Utiliser des tableaux clairs.
+* Proposer des graphiques lisibles.
+* Utiliser des couleurs cohérentes selon les priorités et les statuts.
+* Afficher des messages de confirmation et d’erreur compréhensibles.
+* Être rapide et fluide.
+
+Prévoir une identité visuelle professionnelle provisoire. Le logo, les couleurs et les éléments graphiques pourront être personnalisés ultérieurement.
+
+Créer une interface responsive avec un menu adapté à chaque rôle.
+
+⸻
+
+PARTIE 2 : ACCÈS ET AUTHENTIFICATION
+
+L’application est privée.
+
+Seules les personnes possédant le lien et un compte approuvé peuvent accéder à l’espace interne.
+
+Inscription
+
+Créer une page d’inscription avec :
+
+* Prénom.
+* Nom.
+* Identifiant.
+* Adresse e-mail.
+* Mot de passe.
+* Confirmation du mot de passe.
+
+Après inscription, le compte est placé en attente.
+
+Romain ou un administrateur autorisé peut :
+
+* Accepter l’inscription.
+* Refuser l’inscription.
+* Désactiver le compte.
+* Réactiver le compte.
+* Modifier les informations.
+* Attribuer une ou plusieurs équipes.
+* Définir les permissions.
+
+Un compte non approuvé ne peut pas accéder aux données internes.
+
+Connexion
+
+Prévoir :
+
+* Connexion sécurisée.
+* Déconnexion.
+* Mot de passe oublié.
+* Réinitialisation du mot de passe.
+* Gestion des sessions.
+* Protection des comptes.
+
+Ne jamais stocker les mots de passe en clair.
+
+⸻
+
+PARTIE 3 : RÔLES ET PERMISSIONS
+
+Créer quatre rôles principaux.
+
+1. Administrateur principal : Romain
+
+Romain possède tous les pouvoirs.
+
+Il peut :
+
+* Consulter toutes les données.
+* Créer et supprimer des équipes.
+* Ajouter des administrateurs.
+* Retirer les droits d’un administrateur.
+* Désigner des responsables.
+* Accepter et refuser les inscriptions.
+* Gérer tous les collaborateurs.
+* Personnaliser les catégories d’activité.
+* Personnaliser les formulaires.
+* Créer et modifier les objectifs.
+* Consulter toutes les statistiques.
+* Consulter et modifier les activités.
+* Verrouiller et déverrouiller les activités.
+* Créer et gérer les tâches.
+* Publier des annonces.
+* Gérer les notifications.
+* Configurer les rappels.
+* Consulter les messages selon les permissions prévues.
+* Configurer les exports Excel.
+* Gérer les paramètres.
+* Configurer la durée de conservation des données.
+* Consulter le journal d’audit.
+* Gérer le centre d’aide et les tutoriels.
+
+Romain conserve toujours le contrôle total de l’application.
+
+2. Administrateurs désignés par Romain
+
+Romain peut désigner plusieurs administrateurs.
+
+Il peut choisir les permissions accordées à chacun.
+
+Les administrateurs peuvent gérer les fonctionnalités qui leur sont attribuées.
+
+Ils ne peuvent jamais :
+
+* Retirer le rôle principal de Romain.
+* Bloquer définitivement son compte.
+* Modifier ses droits principaux.
+* Prendre le contrôle de l’application à sa place.
+
+3. Responsables d’équipe
+
+Les responsables peuvent :
+
+* Consulter les activités de leur équipe.
+* Consulter les statistiques de leur équipe.
+* Consulter les objectifs.
+* Créer des tâches.
+* Attribuer des tâches.
+* Suivre les tâches.
+* Communiquer avec les membres de leur équipe.
+* Participer aux salons autorisés.
+* Accéder aux fonctions supplémentaires accordées par Romain.
+
+Romain peut modifier leurs permissions à tout moment.
+
+4. Collaborateurs
+
+Les collaborateurs peuvent :
+
+* Consulter leur tableau de bord.
+* Ajouter des activités.
+* Modifier leurs propres activités tant qu’elles ne sont pas verrouillées par Romain.
+* Consulter les activités des membres de leur équipe.
+* Consulter leurs statistiques.
+* Consulter leurs objectifs.
+* Consulter le classement.
+* Consulter leurs tâches.
+* Marquer leurs tâches comme terminées.
+* Consulter les annonces.
+* Utiliser la messagerie autorisée.
+* Modifier leur profil.
+
+Un collaborateur ne peut jamais modifier les activités d’un autre collaborateur.
+
+Gestion des équipes
+
+Un collaborateur peut appartenir à plusieurs équipes si Romain le décide au cas par cas.
+
+Les accès aux activités et aux conversations doivent respecter les équipes auxquelles le collaborateur appartient.
+
+Un utilisateur ne doit jamais pouvoir consulter les données d’une équipe dont il ne fait pas partie, sauf si ses permissions l’y autorisent.
+
+⸻
+
+PARTIE 4 : TABLEAU DE BORD DE ROMAIN
+
+Créer un tableau de bord administratif complet.
+
+Romain souhaite voir toutes les informations essentielles sur une seule page.
+
+Vue générale
+
+Afficher :
+
+* Nombre de collaborateurs actifs.
+* Nombre de responsables.
+* Nombre d’administrateurs.
+* Nombre d’équipes.
+* Nombre d’activités enregistrées.
+* Nombre d’activités de la période.
+* Progression des objectifs.
+* Nombre de tâches en cours.
+* Nombre de tâches terminées.
+* Nombre de tâches en retard.
+
+Tableau des collaborateurs
+
+Afficher :
+
+* Prénom et nom.
+* Équipe(s).
+* Nombre d’activités.
+* Statistiques individuelles.
+* Objectifs.
+* Progression.
+* Dernière activité.
+* Statut du compte.
+
+Alertes
+
+Afficher :
+
+* Les collaborateurs n’ayant pas enregistré d’activité pendant la période.
+* Les tâches en retard.
+* Les inscriptions en attente.
+* Les nouvelles activités.
+* Les activités verrouillées.
+* Les éléments nécessitant une intervention.
+
+Filtres
+
+Permettre de filtrer par :
+
+* Collaborateur.
+* Équipe.
+* Date.
+* Semaine.
+* Mois.
+* Catégorie.
+* Statut.
+
+Les statistiques doivent se mettre à jour automatiquement après les modifications.
+
+⸻
+
+PARTIE 5 : TABLEAU DE BORD DES COLLABORATEURS
+
+Créer une page d’accueil individuelle qui rassemble sur une seule page :
+
+Statistiques
+
+Afficher :
+
+* Nombre d’activités.
+* Résultats de la période.
+* Progression des objectifs.
+* Évolution des performances.
+* Comparaison avec les périodes précédentes.
+
+Activités récentes
+
+Afficher les dernières activités avec :
+
+* Date.
+* Catégorie.
+* Description.
+* Statut.
+
+Tâches
+
+Afficher :
+
+* Tâches à faire.
+* Tâches en cours.
+* Tâches terminées.
+* Tâches en retard.
+* Dates limites.
+* Priorités.
+
+Objectifs
+
+Afficher les objectifs individuels avec :
+
+* Une barre de progression.
+* Des graphiques détaillés.
+* Les résultats.
+* La période concernée.
+
+Classement
+
+Créer un classement visible par toute l’équipe.
+
+Les indicateurs utilisés doivent être configurables par Romain.
+
+Le classement doit être fondé sur des données réelles et des critères comparables.
+
+Afficher clairement la période concernée.
+
+⸻
+
+PARTIE 6 : GESTION DES ACTIVITÉS
+
+Créer un système de saisie d’activité entièrement personnalisable.
+
+Deux modes de saisie doivent être disponibles.
+
+Mode 1 : Formulaire structuré
+
+Le collaborateur choisit une catégorie et remplit les champs correspondants.
+
+Prévoir comme exemples de départ :
+
+* R1.
+* R2.
+* Appel.
+* Rendez-vous.
+* Contrat.
+* Relance.
+* Déplacement.
+* Autre activité.
+
+Ces catégories doivent pouvoir être entièrement modifiées par Romain.
+
+Mode 2 : Saisie libre
+
+Le collaborateur peut écrire librement une activité.
+
+Exemple : « Déplacement chez Mme Dupont pour faire le point sur son dossier. »
+
+Personnalisation des formulaires
+
+Romain peut :
+
+* Ajouter une catégorie.
+* Modifier une catégorie.
+* Supprimer une catégorie.
+* Ajouter des champs.
+* Modifier des champs.
+* Supprimer des champs.
+* Rendre certains champs obligatoires.
+* Modifier l’ordre des champs.
+* Choisir le type de champ.
+
+Types de champs :
+
+* Texte court.
+* Texte long.
+* Nombre.
+* Date.
+* Liste déroulante.
+* Case à cocher.
+* Pièce jointe.
+
+Aucune modification de code ne doit être nécessaire.
+
+Règles des activités
+
+* Nombre illimité d’activités par jour.
+* Chaque activité possède un auteur et une date.
+* Chaque activité possède une catégorie.
+* Chaque activité peut avoir une priorité : faible, normale ou urgente.
+* Chaque activité peut avoir un statut.
+* Le collaborateur peut modifier ses activités tant que Romain ne les a pas verrouillées.
+* Romain peut modifier toutes les activités.
+* Romain peut verrouiller et déverrouiller les activités.
+* Toutes les modifications importantes sont historisées.
+
+⸻
+
+PARTIE 7 : CALENDRIER
+
+Créer un calendrier interactif avec trois affichages :
+
+* Jour.
+* Semaine.
+* Mois.
+
+Afficher les activités selon leur date et leur catégorie.
+
+Permettre de :
+
+* Cliquer sur une activité pour afficher ses détails.
+* Filtrer par collaborateur.
+* Filtrer par équipe.
+* Filtrer par catégorie.
+* Consulter les activités passées et futures.
+
+Respecter les droits d’accès.
+
+⸻
+
+PARTIE 8 : OBJECTIFS ET STATISTIQUES
+
+Créer un système complet d’objectifs individuels et collectifs.
+
+Romain peut :
+
+* Créer un objectif individuel.
+* Créer un objectif collectif.
+* Modifier un objectif.
+* Définir une période.
+* Choisir les indicateurs.
+* Consulter la progression.
+
+Les collaborateurs peuvent consulter :
+
+* Une barre de progression.
+* Des graphiques détaillés.
+* Leurs résultats.
+* Leurs objectifs.
+
+Les responsables peuvent consulter les résultats de leur équipe.
+
+Les statistiques doivent être calculées automatiquement à partir des activités enregistrées.
+
+Ne jamais inventer de résultats.
+
+⸻
+
+PARTIE 9 : GESTION DES TÂCHES
+
+Créer un véritable système de gestion des tâches.
+
+Seuls Romain, les administrateurs autorisés et les responsables disposant de cette permission peuvent créer des tâches.
+
+Informations d’une tâche
+
+* Titre.
+* Description.
+* Collaborateur destinataire.
+* Équipe éventuelle.
+* Priorité.
+* Date de création.
+* Date limite facultative.
+* Statut.
+
+Priorités
+
+* Faible.
+* Normale.
+* Urgente.
+
+Statuts
+
+* À faire.
+* En cours.
+* Terminée.
+* En retard si la date limite est dépassée et que la tâche n’est pas terminée.
+
+Fonctionnement
+
+Le collaborateur peut :
+
+* Consulter ses tâches.
+* Consulter les échéances.
+* Comprendre les priorités.
+* Marquer une tâche comme terminée.
+
+La tâche est considérée comme terminée sans validation supplémentaire.
+
+Lorsqu’une date limite est dépassée, envoyer une notification dans l’application :
+
+* Au collaborateur concerné.
+* À son responsable.
+
+Romain et les responsables autorisés peuvent suivre les tâches.
+
+⸻
+
+PARTIE 10 : ANNONCES
+
+Créer un système d’annonces administratives.
+
+Romain peut :
+
+* Publier une annonce.
+* Modifier une annonce.
+* Supprimer une annonce.
+* Sélectionner des collaborateurs.
+* Sélectionner des équipes.
+
+Les destinataires reçoivent une notification interne.
+
+Afficher uniquement les annonces actuellement actives.
+
+Ne pas créer d’historique public des anciennes annonces.
+
+⸻
+
+PARTIE 11 : NOTIFICATIONS ET RAPPELS
+
+Toutes les notifications sont uniquement dans l’application.
+
+Ne pas envoyer de SMS ou d’e-mails pour les notifications ordinaires.
+
+Créer une cloche de notification affichant les notifications non lues.
+
+Prévoir des notifications pour :
+
+* Les nouvelles annonces.
+* Les nouvelles tâches.
+* Les tâches en retard.
+* Les réponses aux commentaires.
+* Les nouveaux messages.
+* Les rappels automatiques.
+
+Rappels automatiques d’activité
+
+Créer un système de rappels pour les collaborateurs qui n’ont enregistré aucune activité pendant la période définie.
+
+Lors du premier lancement, Romain configure :
+
+* Le jour du rappel.
+* L’heure.
+* La fréquence.
+* Le nombre de rappels.
+* Le ton du message.
+* La signature.
+
+Tons possibles :
+
+* Chaleureux.
+* Professionnel.
+* Ferme.
+
+Signature initiale proposée : « De la part de Romain ».
+
+Le système doit arrêter automatiquement les rappels dès qu’une activité est enregistrée pendant la période concernée.
+
+Romain peut modifier les paramètres à tout moment.
+
+Le déclenchement doit être effectué côté serveur avec un système planifié fiable.
+
+⸻
+
+PARTIE 12 : MESSAGERIE
+
+Créer une messagerie intégrée.
+
+Messagerie privée
+
+Permettre aux utilisateurs autorisés d’envoyer des messages privés.
+
+Messagerie de groupe
+
+* Créer automatiquement un salon pour chaque équipe.
+* Permettre à Romain de créer d’autres salons.
+* Permettre à Romain de gérer les participants.
+* Afficher les messages, auteurs et dates.
+* Afficher les messages non lus.
+
+Les utilisateurs ne peuvent accéder qu’aux conversations auxquelles ils sont autorisés à participer.
+
+⸻
+
+PARTIE 13 : COMMENTAIRES SUR LES ACTIVITÉS
+
+Chaque activité possède une zone de commentaires.
+
+Romain et les responsables autorisés peuvent commenter.
+
+Le collaborateur concerné peut répondre.
+
+Afficher :
+
+* Auteur.
+* Date.
+* Commentaire.
+* Réponses.
+
+Envoyer une notification interne à chaque nouvel échange.
+
+⸻
+
+PARTIE 14 : DOCUMENTS JOINTS AUX ACTIVITÉS
+
+Permettre de joindre directement à une activité :
+
+* Des fichiers PDF.
+* Des photographies.
+
+Prévoir :
+
+* Un aperçu lorsque possible.
+* Le téléchargement.
+* La suppression selon les permissions.
+* La vérification du type de fichier.
+* La limitation de taille.
+* Le stockage privé et sécurisé.
+
+Ne pas créer de page indépendante de documents partagés.
+
+⸻
+
+PARTIE 15 : RECHERCHE
+
+Créer une recherche permettant de retrouver :
+
+* Une activité par son contenu.
+* Un collaborateur par son nom.
+* Une activité par date.
+* Une activité par équipe.
+* Une activité par catégorie.
+
+Les résultats doivent respecter les permissions de l’utilisateur.
+
+⸻
+
+PARTIE 16 : EXPORT EXCEL
+
+Créer un système d’export Excel.
+
+Romain et les administrateurs autorisés peuvent sélectionner :
+
+* Une période hebdomadaire.
+* Une période mensuelle.
+* Une période personnalisée.
+* Une équipe.
+* Un ou plusieurs collaborateurs.
+
+Avant chaque export, demander le format souhaité.
+
+Trois formats disponibles
+
+Format A :
+Un seul grand tableau général.
+
+Format B :
+Un onglet par collaborateur.
+
+Format C :
+Un tableau général, un onglet par collaborateur et un onglet de statistiques.
+
+Avant de générer le fichier, afficher un récapitulatif.
+
+Permettre le téléchargement d’un véritable fichier Excel.
+
+Prévoir également la possibilité d’envoyer le fichier par e-mail si une intégration autorisée est configurée. Le choix du mode d’envoi doit être proposé avant l’export.
+
+Les fichiers doivent être correctement organisés et lisibles.
+
+Respecter les droits d’accès dans les exports.
+
+⸻
+
+PARTIE 17 : PREMIÈRE CONFIGURATION ET PARAMÈTRES
+
+Créer un assistant de configuration initiale réservé à Romain.
+
+Cet assistant apparaît lors de la première ouverture de l’application.
+
+Il doit permettre de configurer :
+
+1. Informations générales.
+2. Équipes.
+3. Collaborateurs.
+4. Responsables.
+5. Administrateurs.
+6. Catégories d’activités.
+7. Formulaires.
+8. Objectifs.
+9. Périodes de travail.
+10. Rappels automatiques.
+11. Paramètres des exports Excel.
+12. Durée de conservation des données.
+
+À la fin, afficher un récapitulatif avant confirmation.
+
+Les réglages doivent être enregistrés dans la base de données.
+
+L’assistant ne doit plus se lancer automatiquement une fois terminé.
+
+Romain doit retrouver tous les réglages dans une page « Paramètres ».
+
+Paramètres des périodes
+
+Romain peut choisir les jours de début et de fin de semaine.
+
+Ne pas imposer définitivement une semaine du lundi au dimanche.
+
+Conservation des données
+
+La durée de conservation est configurable par Romain.
+
+Prévoir :
+
+* Une durée de conservation.
+* Un archivage contrôlé.
+* Une suppression contrôlée.
+* Une confirmation avant toute suppression.
+* Une traçabilité des opérations.
+
+Ne jamais supprimer des données silencieusement.
+
+⸻
+
+PARTIE 18 : JOURNAL D’AUDIT
+
+Créer un journal d’audit administratif.
+
+Enregistrer les actions importantes :
+
+* Création d’activité.
+* Modification d’activité.
+* Verrouillage.
+* Déverrouillage.
+* Suppression.
+* Création de compte.
+* Modification des permissions.
+* Création de tâche.
+* Modification des paramètres.
+* Export de données.
+
+Pour chaque action, conserver :
+
+* Utilisateur.
+* Type d’action.
+* Date et heure.
+* Élément concerné.
+
+Le journal doit être consultable par Romain et les administrateurs autorisés.
+
+Il doit être protégé contre les modifications non autorisées.
+
+⸻
+
+PARTIE 19 : GUIDE D’UTILISATION ET CENTRE D’AIDE
+
+Créer un centre d’aide complet intégré à l’application.
+
+Le guide doit être accessible depuis le menu principal sous le nom « Guide d’utilisation ».
+
+Son objectif est que chaque utilisateur puisse comprendre toutes les fonctionnalités sans formation informatique.
+
+Le guide doit être entièrement en français.
+
+1. Page d’accueil du centre d’aide
+
+Créer :
+
+* Une barre de recherche.
+* Des catégories de tutoriels.
+* Des fiches explicatives.
+* Des tutoriels étape par étape.
+* Des illustrations.
+* Des captures d’écran lorsque possible.
+* Des conseils.
+* Des avertissements pour les actions sensibles.
+
+2. Guide de Romain et des administrateurs
+
+Créer des tutoriels expliquant :
+
+Comptes et utilisateurs
+
+* Accepter une inscription.
+* Refuser une inscription.
+* Désactiver un compte.
+* Réactiver un compte.
+* Créer un administrateur.
+* Modifier les permissions.
+
+Équipes
+
+* Créer une équipe.
+* Modifier une équipe.
+* Ajouter un collaborateur.
+* Retirer un collaborateur.
+* Désigner un responsable.
+* Affecter un collaborateur à plusieurs équipes.
+
+Activités
+
+* Créer une catégorie.
+* Modifier une catégorie.
+* Supprimer une catégorie.
+* Créer un formulaire.
+* Ajouter des champs.
+* Rendre des champs obligatoires.
+* Modifier l’ordre des champs.
+
+Statistiques et objectifs
+
+* Créer un objectif.
+* Modifier un objectif.
+* Consulter les graphiques.
+* Comprendre le classement.
+
+Tâches
+
+* Créer une tâche.
+* Attribuer une tâche.
+* Ajouter une échéance.
+* Définir une priorité.
+* Suivre les retards.
+
+Annonces et notifications
+
+* Publier une annonce.
+* Choisir les destinataires.
+* Gérer les paramètres.
+
+Rappels
+
+* Choisir le jour.
+* Choisir l’heure.
+* Régler la fréquence.
+* Modifier le ton.
+* Modifier la signature.
+
+Exports
+
+* Choisir une période.
+* Choisir des collaborateurs.
+* Choisir un format Excel.
+* Télécharger un fichier.
+* Configurer l’envoi par e-mail lorsqu’il est disponible.
+
+Paramètres
+
+* Modifier les périodes.
+* Modifier la conservation des données.
+* Verrouiller une activité.
+* Déverrouiller une activité.
+* Consulter le journal d’audit.
+
+3. Guide des responsables
+
+Créer des tutoriels expliquant :
+
+* Comment consulter son équipe.
+* Comment consulter les activités.
+* Comment utiliser les filtres.
+* Comment consulter les statistiques.
+* Comment suivre les objectifs.
+* Comment créer des tâches.
+* Comment attribuer des tâches.
+* Comment suivre les retards.
+* Comment communiquer avec son équipe.
+* Comment utiliser les salons.
+* Comment consulter les annonces.
+
+Ne montrer que les fonctionnalités autorisées.
+
+4. Guide des collaborateurs
+
+Créer des tutoriels expliquant :
+
+Mon compte
+
+* Se connecter.
+* Modifier son profil.
+* Modifier son mot de passe.
+* Consulter ses paramètres.
+
+Mon tableau de bord
+
+* Comprendre les statistiques.
+* Consulter les activités récentes.
+* Suivre les objectifs.
+* Comprendre les graphiques.
+* Consulter le classement.
+
+Mes activités
+
+* Ajouter une activité.
+* Choisir une catégorie.
+* Remplir un formulaire.
+* Utiliser la saisie libre.
+* Joindre une photo.
+* Joindre un PDF.
+* Modifier une activité non verrouillée.
+* Consulter les commentaires.
+* Répondre aux commentaires.
+
+Mes tâches
+
+* Consulter les tâches.
+* Comprendre les priorités.
+* Consulter les échéances.
+* Marquer une tâche comme terminée.
+
+Mon équipe
+
+* Consulter les activités autorisées.
+* Utiliser le calendrier.
+* Consulter les annonces.
+* Participer aux conversations.
+
+Mes notifications
+
+* Consulter les notifications.
+* Retrouver les messages non lus.
+* Comprendre les rappels.
+
+5. Tutoriel de première connexion
+
+Lors de sa première connexion, chaque utilisateur doit découvrir un tutoriel interactif adapté à son rôle.
+
+Étapes :
+
+1. Bienvenue sur Capfinances.
+2. Présentation du tableau de bord.
+3. Présentation du menu.
+4. Présentation des fonctionnalités principales.
+5. Démonstration des actions importantes.
+6. Présentation des notifications.
+7. Accès au guide complet.
+
+L’utilisateur peut :
+
+* Passer une étape.
+* Revenir en arrière.
+* Fermer le tutoriel.
+* Reprendre le tutoriel plus tard.
+
+Ne jamais bloquer l’accès à l’application si le tutoriel n’est pas terminé.
+
+6. Aide contextuelle
+
+Ajouter des icônes d’aide à côté des paramètres importants.
+
+Un clic affiche une explication simple indiquant :
+
+* À quoi sert le paramètre.
+* Ce qu’il modifie.
+* Les conséquences de son activation ou de sa désactivation.
+
+7. Gestion du guide
+
+Romain et les administrateurs autorisés peuvent :
+
+* Ajouter un tutoriel.
+* Modifier un tutoriel.
+* Supprimer un tutoriel.
+* Ajouter une catégorie.
+* Ajouter des illustrations.
+* Publier ou dépublier un tutoriel.
+
+Prévoir des guides réservés aux administrateurs et aux responsables.
+
+8. Suivi de la formation
+
+Permettre à chaque utilisateur de retrouver les tutoriels déjà consultés et de reprendre sa progression.
+
+Ne pas afficher les tutoriels réservés à d’autres rôles.
+
+9. Qualité du contenu
+
+Le guide doit correspondre exactement aux fonctionnalités réellement disponibles.
+
+Ne jamais expliquer une fonctionnalité inexistante.
+
+Mettre à jour les tutoriels lorsqu’une fonctionnalité évolue.
+
+⸻
+
+PARTIE 20 : ARCHITECTURE TECHNIQUE
+
+Utiliser une architecture moderne, fiable et évolutive.
+
+Technologies souhaitées :
+
+* Frontend : React et TypeScript.
+* Interface : Tailwind CSS.
+* Backend : Supabase.
+* Base de données : PostgreSQL.
+* Authentification : Supabase Auth.
+* Stockage : Supabase Storage.
+* Graphiques : bibliothèque adaptée.
+* Exports : génération de vrais fichiers Excel.
+
+Créer une architecture relationnelle cohérente.
+
+Prévoir au minimum les tables suivantes :
+
+* profiles
+* teams
+* team_members
+* roles
+* permissions
+* activities
+* activity_categories
+* activity_form_fields
+* activity_comments
+* activity_attachments
+* objectives
+* objective_progress
+* tasks
+* announcements
+* announcement_recipients
+* notifications
+* conversations
+* conversation_members
+* messages
+* audit_logs
+* app_settings
+* reminder_settings
+* exports
+* help_categories
+* help_articles
+* help_progress
+* user_onboarding
+
+Adapter cette structure si nécessaire.
+
+Créer toutes les relations et contraintes nécessaires.
+
+Toutes les données doivent être persistantes.
+
+Ne pas utiliser de simples données fictives comme système de fonctionnement.
+
+⸻
+
+PARTIE 21 : SÉCURITÉ ET RGPD
+
+La sécurité est une priorité absolue.
+
+Mettre en place :
+
+* Des règles Row Level Security sur toutes les tables concernées.
+* Des contrôles d’accès côté serveur.
+* Des vérifications de permissions pour chaque action sensible.
+* Des fichiers privés.
+* Des liens temporaires sécurisés pour les pièces jointes.
+* Une validation des données.
+* Une protection contre les accès non autorisés.
+* Une gestion sécurisée des sessions.
+
+Ne jamais se contenter de masquer un bouton dans l’interface.
+
+Les droits doivent être réellement vérifiés côté serveur et dans la base de données.
+
+Prévoir les principes RGPD :
+
+* Minimisation des données.
+* Accès limité.
+* Durées de conservation.
+* Gestion des demandes d’accès et de suppression.
+* Traçabilité.
+* Protection des informations personnelles.
+
+L’application ne doit pas recevoir de véritables données clients avant validation de la sécurité, des autorisations de l’entreprise et des obligations réglementaires.
+
+⸻
+
+PARTIE 22 : APPLICATION INSTALLABLE
+
+Créer une Progressive Web App (PWA).
+
+L’application doit :
+
+* Être accessible par un lien privé.
+* Fonctionner sur ordinateur.
+* Fonctionner sur smartphone.
+* Être installable.
+* Posséder une icône.
+* Être responsive.
+* Être rapide.
+
+Ne pas mettre en cache les informations sensibles de manière non sécurisée.
+
+⸻
+
+PARTIE 23 : QUALITÉ ET TESTS
+
+Toutes les fonctionnalités doivent être opérationnelles.
+
+Ne pas créer de boutons décoratifs.
+
+Chaque bouton doit déclencher une véritable action.
+
+Prévoir :
+
+* Confirmations.
+* Messages d’erreur.
+* Messages de réussite.
+* États de chargement.
+* Validations.
+* Gestion des erreurs.
+* Gestion des droits.
+* Mise à jour des statistiques.
+
+Ne pas afficher de fausses statistiques.
+
+Utiliser des données de démonstration clairement identifiées pendant le développement.
+
+Tester l’application avec des comptes différents pour chaque rôle.
+
+Vérifier :
+
+* Les permissions.
+* Les accès aux équipes.
+* Les verrouillages.
+* Les notifications.
+* Les rappels automatiques.
+* Les exports Excel.
+* Les pièces jointes.
+* La messagerie.
+* Le centre d’aide.
+
+⸻
+
+PARTIE 24 : ORDRE DE CONSTRUCTION
+
+Construire l’application progressivement.
+
+Respecter cet ordre :
+
+1. Architecture générale.
+2. Base de données.
+3. Authentification.
+4. Rôles et permissions.
+5. Gestion des équipes.
+6. Gestion des collaborateurs.
+7. Tableau de bord de Romain.
+8. Tableau de bord des collaborateurs.
+9. Activités et formulaires personnalisables.
+10. Statistiques et objectifs.
+11. Tâches.
+12. Annonces et notifications.
+13. Messagerie.
+14. Calendrier.
+15. Commentaires et pièces jointes.
+16. Exports Excel.
+17. Assistant de configuration.
+18. Paramètres.
+19. Journal d’audit.
+20. Centre d’aide et tutoriels.
+21. PWA.
+22. Tests et sécurité.
+
+Ne pas développer toutes les fonctionnalités dans un seul composant géant.
+
+Organiser le code en composants, pages, services et modules indépendants.
+
+Avant de passer à la fonctionnalité suivante, vérifier que la précédente fonctionne réellement.
+
+⸻
+
+PARTIE 25 : RÉSULTAT FINAL ATTENDU
+
+Livrer une application Capfinances complète, moderne, professionnelle, sécurisée et évolutive.
+
+Romain doit pouvoir gérer toute son équipe depuis un tableau de bord unique.
+
+Les responsables doivent pouvoir suivre leurs équipes et gérer les tâches qui leur sont autorisées.
+
+Les collaborateurs doivent pouvoir enregistrer leurs activités, suivre leurs objectifs, consulter leurs tâches et communiquer avec leurs collègues.
+
+Chaque utilisateur doit pouvoir apprendre à utiliser l’application grâce au guide intégré et aux tutoriels adaptés à son rôle.
+
+L’application doit être utilisable au quotidien et évoluer facilement.
+
+Ne jamais prétendre qu’une fonctionnalité est terminée si elle n’a pas été réellement implémentée et testée.
+
+Commencer par construire une architecture solide, puis développer et tester les modules dans l’ordre défini.
+
+En cas de limitation technique, expliquer le problème et proposer une solution fiable plutôt que de simuler le fonctionnement.
